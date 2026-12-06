@@ -4,6 +4,8 @@ Every Egyptian building has an Am Saber: the doorman who sits by the door, knows
 
 A native Mac app for your apps, servers, containers, databases and cloud costs, with SSH one click away.
 
+**[Download for Mac](https://github.com/youssef-sobhy/amsaber/releases/latest/download/AmSaber.dmg)** (Apple silicon and Intel, macOS 14+)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark.png">
   <img alt="The Am Saber dashboard: apps, servers and AWS costs" src="docs/dashboard-light.png">
