@@ -4,6 +4,20 @@ Every Egyptian building has an Am Saber: the doorman who sits by the door, knows
 
 A native Mac app for your apps, servers, containers, databases and cloud costs, with SSH one click away.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark.png">
+  <img alt="The Am Saber dashboard: apps, servers and AWS costs" src="docs/dashboard-light.png">
+</picture>
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/menubar-warn-dark.png">
+  <img alt="The menu bar panel with a disk warning" src="docs/menubar-warn-light.png" width="436">
+</picture>
+</p>
+
+<p align="center"><sub>Fake servers and apps. Your data never leaves your Mac.</sub></p>
+
 - **Nothing to install on your servers.** Am Saber uses the SSH config and keys you already have, keeps one connection per server open and reads `/proc`, `df` and `docker` every 30 seconds.
 - **It knows your apps.** It reads Kamal `config/deploy.yml` files and groups containers, databases and domains by app. It never runs them: ERB is resolved for simple variables and `ENV[...]` only.
 - **Money next to machines.** AWS this month, forecast, usage by month, credits used and left, budgets.
