@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Am Saber</title>
+    <link>https://amsaber.kairotechlabs.com/appcast.xml</link>
+    <item>
+      <title>Am Saber 0.1.0</title>
+      <pubDate>Sun, 13 Dec 2026 16:23:40 GMT</pubDate>
+      <sparkle:version>0.1.0</sparkle:version>
+      <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<p>First release.</p>]]></description>
+      <enclosure url="https://github.com/youssef-sobhy/amsaber/releases/download/v0.1.0/AmSaber.dmg" sparkle:edSignature="zRyP8eQbz/9ttIM4G8/jhIcgbzUo0iOAGLM8FfB2Te14B0pIYa7jozJpqZi0ZmY5TbQ8IsTfk/D+MEp0ECo2BA==" length="8604064" type="application/octet-stream"/>
+    </item>
+  </channel>
+</rss>
