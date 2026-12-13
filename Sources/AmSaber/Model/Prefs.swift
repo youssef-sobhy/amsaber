@@ -20,6 +20,8 @@ final class Prefs: ObservableObject {
     @Published var hiddenHosts: [String] { didSet { d.set(hiddenHosts, forKey: "hiddenHosts") } }
     /// Servers added by hand or picked from known_hosts during setup
     @Published var manualServers: [Server] { didSet { d.set(try? JSONEncoder().encode(manualServers), forKey: "manualServers") } }
+    /// host -> SSH user chosen in the app; beats ssh config, Kamal and the defaults ("" = let ssh decide)
+    @Published var sshUsers: [String: String] { didSet { d.set(sshUsers, forKey: "sshUsers") } }
     /// Setup has been finished (or skipped). Until then nothing is polled.
     @Published var onboarded: Bool { didSet { d.set(onboarded, forKey: "onboarded") } }
     /// Hides restart/stop/clean-up actions (for shared or work machines)
@@ -54,6 +56,7 @@ final class Prefs: ObservableObject {
         creditsSince = d.object(forKey: "creditsSince") as? Date
         notify = d.object(forKey: "notify") as? Bool ?? true
         hiddenHosts = d.stringArray(forKey: "hiddenHosts") ?? []
+        sshUsers = d.dictionary(forKey: "sshUsers") as? [String: String] ?? [:]
         manualServers = (d.data(forKey: "manualServers")).flatMap { try? JSONDecoder().decode([Server].self, from: $0) } ?? []
         // people who used Am Saber before setup existed already have history on disk
         onboarded = d.object(forKey: "onboarded") as? Bool

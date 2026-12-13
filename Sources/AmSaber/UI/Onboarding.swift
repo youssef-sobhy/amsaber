@@ -143,6 +143,9 @@ struct Onboarding: View {
                             if s.name != s.host { Text(s.host).font(Theme.mono).foregroundStyle(Theme.ink3).lineLimit(1) }
                             Spacer()
                             Text(sourceLabel(s)).font(Theme.small).foregroundStyle(Theme.ink3).lineLimit(1)
+                            TextField("User", text: userBinding(s), prompt: Text(NSUserName()))
+                                .textFieldStyle(.roundedBorder).font(Theme.mono).frame(width: 96)
+                                .help("SSH user. Leave empty to use your SSH config.")
                         }
                     }
                     .toggleStyle(.checkbox)
@@ -154,6 +157,11 @@ struct Onboarding: View {
             }
             .padding(20)
         }
+    }
+
+    func userBinding(_ s: Server) -> Binding<String> {
+        Binding(get: { prefs.sshUsers[s.host] ?? s.user ?? "" },
+                set: { prefs.sshUsers[s.host] = $0.trimmingCharacters(in: .whitespaces) })
     }
 
     func sourceLabel(_ s: Server) -> String {
@@ -179,7 +187,7 @@ struct Onboarding: View {
 
     var selected: [Server] {
         all.filter { watch.contains($0.host) }.map { s in
-            added.first { $0.host == s.host } ?? s
+            fleet.withUser(added.first { $0.host == s.host } ?? s)
         }
     }
     var failures: [String] { tests.filter { !$0.value.ok }.map(\.key) }
@@ -204,6 +212,7 @@ struct Onboarding: View {
                             if let t = tests[s.host] {
                                 Text(t.message).font(Theme.small).foregroundStyle(t.ok ? Theme.ink2 : Theme.critical)
                                 if t.unknownHostKey { Button("Check key…") { trusting = s }.controlSize(.small) }
+                                if t.keyRejected { Text("Wrong user or key. Go back to change the user, or add your key:").font(Theme.small).foregroundStyle(Theme.ink3) }
                                 if t.keyRejected { copyRow("ssh-copy-id \(s.port.map { "-p \($0) " } ?? "")\(s.user.map { "\($0)@" } ?? "")\(s.host)") }
                                 if t.ok && t.docker == Optional.none { Text("Server stats only. For containers, add this user to the docker group.").font(Theme.small).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true) }
                             }
@@ -284,7 +293,7 @@ struct AddServerView: View {
     var onAdd: (Server) -> Void
     @State private var host = ""
     @State private var name = ""
-    @State private var user = "root"
+    @State private var user = ""
     @State private var port = ""
     @State private var key = ""
     @State private var result: Fleet.ConnectionTest?
@@ -304,7 +313,7 @@ struct AddServerView: View {
             Form {
                 TextField("Address", text: $host, prompt: Text("1.2.3.4 or host name"))
                 TextField("Name", text: $name, prompt: Text("Optional"))
-                TextField("User", text: $user, prompt: Text("root"))
+                TextField("User", text: $user, prompt: Text(NSUserName()))
                 TextField("Port", text: $port, prompt: Text("22"))
                 Picker("Key", selection: $key) {
                     Text("Default").tag("")

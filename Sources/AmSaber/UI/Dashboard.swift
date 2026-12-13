@@ -250,6 +250,8 @@ struct ServerRow: View {
     @State private var showStopped = false
     @State private var trustKey = false
     @State private var detail = false
+    @State private var editingUser = false
+    @State private var userText = ""
     @ObservedObject var prefs = Prefs.shared
     /// Hosts whose card is open, kept across launches
     @AppStorage("expandedServers") private var expandedRaw = ""
@@ -289,6 +291,11 @@ struct ServerRow: View {
             }
         }
         .sheet(isPresented: $detail) { ServerDetail(server: server, shown: $detail) }
+        .alert("SSH user for \(server.name)", isPresented: $editingUser) {
+            TextField("User", text: $userText, prompt: Text(NSUserName()))
+            Button("Save") { let u = userText; Task { await Fleet.shared.setUser(u, for: server.host) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { Text("Leave empty to use your SSH config.") }
     }
 
     func header(_ snap: HostSnapshot?) -> some View {
@@ -302,6 +309,7 @@ struct ServerRow: View {
             Menu {
                 Button("Details") { detail = true }
                 Button("Copy address") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(server.host, forType: .string) }
+                Button("SSH user…") { userText = server.user ?? ""; editingUser = true }
                 Button("Copy ssh command") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString("ssh \(server.port.map { "-p \($0) " } ?? "")\(server.user.map { "\($0)@" } ?? "")\(server.host)", forType: .string) }
                 Divider()
                 Button("Stop watching") { Task { await Fleet.shared.removeServer(server.host) } }

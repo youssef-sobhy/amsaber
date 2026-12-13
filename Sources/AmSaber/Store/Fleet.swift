@@ -126,8 +126,9 @@ final class Fleet: ObservableObject {
         }
         let known = Set(byHost.keys).union(ssh.map(\.alias))
         rep.suggestions = KnownHosts.load().filter { !known.contains($0.host) }.map {
-            Server(host: $0.host, name: $0.host, user: "root", port: $0.port, sources: ["known_hosts"])
+            withUser(Server(host: $0.host, name: $0.host, user: nil, port: $0.port, sources: ["known_hosts"]))
         }
+        for (host, s) in byHost { byHost[host] = withUser(s) }
         // A server known only by its address takes the name of the app it runs
         for (host, var s) in byHost where s.name == host {
             if let app = found.first(where: { $0.hosts.contains(host) }) { s.name = app.service; byHost[host] = s }
@@ -309,6 +310,20 @@ final class Fleet: ObservableObject {
     }
 
     /// One SSH round trip: can we log in, and can we read Docker?
+    /// The server with the SSH user picked in the app, if any.
+    func withUser(_ s: Server) -> Server {
+        guard let u = settings.sshUsers[s.host] else { return s }
+        var s = s; s.user = u.isEmpty ? nil : u; return s
+    }
+
+    /// Remembers the SSH user for a server and reconnects with it.
+    func setUser(_ user: String, for host: String) async {
+        let u = user.trimmingCharacters(in: .whitespaces)
+        settings.sshUsers[host] = u
+        if let i = settings.manualServers.firstIndex(where: { $0.host == host }) { settings.manualServers[i].user = u.isEmpty ? nil : u }
+        await refreshNow()
+    }
+
     func test(_ s: Server) async -> ConnectionTest {
         let sudo = settings.useSudo ? "elif sudo -n docker ps >/dev/null 2>&1; then echo sudo; " : ""
         let r = await SSH.script(s, "echo amsaber-ok; if docker ps >/dev/null 2>&1; then echo docker; \(sudo)else echo none; fi", timeout: 15)
