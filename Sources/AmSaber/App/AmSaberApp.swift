@@ -15,6 +15,10 @@ struct AmSaberApp: App {
         }
         .defaultSize(width: 1380, height: 880)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { Updates.shared.check() }
+                    .disabled(Updates.shared.controller == nil)
+            }
             CommandGroup(after: .newItem) {
                 Button("Command Palette…") { NotificationCenter.default.post(name: .showPalette, object: nil) }
                     .keyboardShortcut("k", modifiers: .command)
@@ -48,6 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         Hotkey.shared.update()
+        _ = Updates.shared
         Task { @MainActor in
             Fleet.shared.start()
             // Development hook: open a terminal tab to the first server once inventory loads

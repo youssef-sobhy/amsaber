@@ -5,6 +5,8 @@ struct SettingsView: View {
     @ObservedObject var s = Prefs.shared
     @ObservedObject var fleet = Fleet.shared
     @State private var rootsText = ""
+    @State private var showRuns = false
+    @ObservedObject private var updates = Updates.shared
     @State private var regionsText = ""
     @State private var credits = ""
     @State private var copied = false
@@ -36,6 +38,15 @@ struct SettingsView: View {
                         ForEach(Prefs.Appearance.allCases) { Text($0.label).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                }
+                Section("Updates") {
+                    Toggle("Check for updates automatically", isOn: Binding(get: { updates.automatic }, set: { updates.automatic = $0 }))
+                        .disabled(updates.controller == nil)
+                    HStack {
+                        Text("Version \(updates.version)").foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Check now") { updates.check() }.disabled(!updates.canCheck)
+                    }
                 }
                 Section("Checks") {
                     Picker("Refresh every", selection: $s.pollSeconds) {
@@ -101,6 +112,7 @@ struct SettingsView: View {
                     }
                 }
                 Section {
+                    Button("What Am Saber runs…") { showRuns = true }
                     Button("Run setup again") { NotificationCenter.default.post(name: .showSetup, object: nil) }
                 }
             }
@@ -133,6 +145,7 @@ struct SettingsView: View {
             .tabItem { Label("AWS", systemImage: "cloud") }
         }
         .frame(width: 560, height: 520)
+        .sheet(isPresented: $showRuns) { WhatItRunsSheet(shown: $showRuns) }
         .onAppear {
             rootsText = s.scanRoots.joined(separator: ", ")
             regionsText = s.awsRegions.joined(separator: ", ")

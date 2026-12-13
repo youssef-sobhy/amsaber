@@ -12,7 +12,7 @@ struct Onboarding: View {
     @ObservedObject var prefs = Prefs.shared
     @Binding var shown: Bool
 
-    enum Step { case looking, choose, connect }
+    enum Step { case looking, choose, review, connect }
     @State private var step = Step.looking
     @State private var watch = Set<String>()
     @State private var added: [Server] = []
@@ -38,6 +38,7 @@ struct Onboarding: View {
                 switch step {
                 case .looking: looking
                 case .choose: choose
+                case .review: ScrollView { WhatItRuns(server: selected.first).padding(20) }
                 case .connect: connect
                 }
             }
@@ -71,6 +72,7 @@ struct Onboarding: View {
         switch step {
         case .looking: return fleet.report.finished ? "Found" : "Looking around"
         case .choose: return "Servers to watch"
+        case .review: return "Before connecting"
         case .connect: return testing.isEmpty ? (failures.isEmpty ? "All connected" : "Some need a fix") : "Connecting"
         }
     }
@@ -78,6 +80,7 @@ struct Onboarding: View {
         switch step {
         case .looking: return "Nothing is contacted yet"
         case .choose: return "\(watch.count) selected"
+        case .review: return "Read-only. Nothing is installed or saved on your servers."
         case .connect: return "Read-only checks over SSH"
         }
     }
@@ -250,14 +253,16 @@ struct Onboarding: View {
             if step == .looking {
                 Button("Skip") { Task { await fleet.finishSetup(watch: Set(fleet.candidates.map(\.host)).subtracting(prefs.hiddenHosts), add: []) }; shown = false }
             } else {
-                Button("Back") { step = step == .connect ? .choose : .looking }
+                Button("Back") { step = step == .connect ? .review : step == .review ? .choose : .looking }
             }
             Spacer()
             switch step {
             case .looking:
                 Button("Next") { step = .choose }.keyboardShortcut(.defaultAction).disabled(!fleet.report.finished || fleet.discovering)
             case .choose:
-                Button("Connect") { tests = [:]; step = .connect }.keyboardShortcut(.defaultAction).disabled(watch.isEmpty)
+                Button("Next") { step = .review }.keyboardShortcut(.defaultAction).disabled(watch.isEmpty)
+            case .review:
+                Button("Connect") { tests = [:]; step = .connect }.keyboardShortcut(.defaultAction)
             case .connect:
                 if !failures.isEmpty && testing.isEmpty { Button("Try again") { Task { await runTests() } } }
                 Button("Done") { finish() }.keyboardShortcut(.defaultAction).disabled(!testing.isEmpty)
